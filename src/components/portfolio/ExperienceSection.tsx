@@ -18,7 +18,81 @@ export function ExperienceSection() {
           </p>
         </div>
 
-        <div className="max-w-4xl mx-auto">
+        <div className="max-w-4xl mx-auto space-y-8">
+          {/* Suzlon Energy */}
+          <Card className="portfolio-card group">
+            <CardHeader className="pb-4">
+              <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+                <div className="space-y-2">
+                  <CardTitle className="text-2xl text-primary group-hover:text-neon-cyan transition-colors">
+                    Suzlon Energy Ltd.
+                  </CardTitle>
+                  <div className="flex items-center gap-2 text-accent">
+                    <Building className="w-4 h-4" />
+                    <span className="font-semibold">Gen AI Intern</span>
+                  </div>
+                </div>
+                <div className="space-y-2 lg:text-right">
+                  <div className="flex items-center gap-2 text-muted-foreground">
+                    <MapPin className="w-4 h-4" />
+                    <span>Pune</span>
+                  </div>
+                  <div className="flex items-center gap-2 text-muted-foreground">
+                    <Calendar className="w-4 h-4" />
+                    <span>June 2026 - July 2026</span>
+                  </div>
+                </div>
+              </div>
+            </CardHeader>
+            <CardContent className="space-y-6">
+              <div className="grid gap-6">
+                <div className="space-y-3">
+                  <div className="flex items-start gap-3">
+                    <div className="w-2 h-2 bg-primary rounded-full mt-2 flex-shrink-0" />
+                    <div>
+                      <h4 className="font-semibold text-foreground mb-2 flex flex-wrap items-center gap-2">
+                        Use Case Discovery
+                        <Badge variant="secondary" className="text-xs">Data Analysis</Badge>
+                      </h4>
+                      <p className="text-muted-foreground leading-relaxed">
+                        Conducting EDA on company's financial records using Databricks and SQL to identify and
+                        scope high impact Gen AI automation opportunities, enabling data driven decision making across the department.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="space-y-3">
+                  <div className="flex items-start gap-3">
+                    <div className="w-2 h-2 bg-accent rounded-full mt-2 flex-shrink-0" />
+                    <div>
+                      <h4 className="font-semibold text-foreground mb-2 flex flex-wrap items-center gap-2">
+                        Finance Domain AI Solutioning
+                        <Badge variant="secondary" className="text-xs">Gen AI</Badge>
+                      </h4>
+                      <p className="text-muted-foreground leading-relaxed">
+                        Scoping and prototyping Gen AI use cases for the finance function, delivering
+                        modular, production ready pipelines on Databricks for efficient and scalable financial data processing.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="pt-4 border-t border-border">
+                <h5 className="text-sm font-semibold text-muted-foreground mb-3">Technologies Used</h5>
+                <div className="flex flex-wrap gap-2">
+                  {['Databricks', 'SQL', 'Gen AI', 'EDA', 'Python', 'Finance AI'].map((skill) => (
+                    <Badge key={skill} variant="outline" className="text-xs border-primary/30 text-primary">
+                      {skill}
+                    </Badge>
+                  ))}
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* JustNowJobs */}
           <Card className="portfolio-card group">
             <CardHeader className="pb-4">
               <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
@@ -109,6 +183,7 @@ export function ExperienceSection() {
               </div>
             </CardContent>
           </Card>
+
         </div>
       </div>
     </section>
