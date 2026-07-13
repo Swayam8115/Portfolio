@@ -1,7 +1,7 @@
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Github, Sparkles, Code2, Database, Cloud, Play, Brain, Shield } from 'lucide-react';
+import { Github, Sparkles, Code2, Database, Cloud, Play, Brain, Shield, MessageSquare } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 
 const projects = [
@@ -23,6 +23,24 @@ const projects = [
     featured: true,
     theme: "primary",
     icon: Brain
+  },
+  {
+    title: "ArthSaathi",
+    subtitle: "WhatsApp-First Agentic AI for Financial Literacy",
+    description: "A conversational AI platform that empowers low-income users across India to manage their finances through WhatsApp, supporting voice and text messages in 7 Indian languages with real-time risk detection and personalised financial guidance.",
+    highlights: [
+      "Multilingual Voice & Text Understanding: Accepts audio and text messages in Hindi, Marathi, Kannada, Tamil, Telugu, Bengali, and English — transcribes voice using Sarvam AI (saarika:v2) and translates to English for unified processing",
+      "5-Agent LangGraph Pipeline: Orchestrates Language, Profile, Pattern, Nudge, and Output agents in a stateful pipeline with interrupt routing for high-risk scenarios, enabling context-aware multi-turn conversations per user",
+      "AI-Driven Financial Profiling: Leverages Gemini 2.5 Flash to extract financial events (income, expense, loan, savings) from natural language and infer user personas (salaried, gig, farmer, freelancer) for personalised analysis",
+      "Real-Time Risk Detection: Rule-based and semantic checks identify predatory loans, distress signals, overspending, and high debt ratios — triggering urgent protective nudges before users make harmful financial decisions",
+      "Seekho Micro-Lessons & Nudges: Delivers bite-sized financial literacy lessons tied to users' actual numbers, covering emergency funds, SIPs, government schemes, and debt management — personalised per seekho level",
+      "Scheduled Proactive Outreach: Celery + Redis beat scheduler sends weekly check-ins to inactive users and monthly farmer-specific reminders about Kisan Credit Card, PM-KISAN, and PMFBY crop insurance"
+    ],
+    technologies: ["Python", "FastAPI", "LangGraph", "Gemini 2.5 Flash", "Sarvam AI", "Supabase (PostgreSQL)", "pgvector", "SQLAlchemy", "Redis", "Celery", "WhatsApp Business API"],
+    github: "https://github.com/Swayam8115/ArthSaathi",
+    featured: true,
+    theme: "neon-green",
+    icon: MessageSquare
   },
   {
     title: "GUARDIAN",
