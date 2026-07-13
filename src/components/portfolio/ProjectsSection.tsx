@@ -137,7 +137,7 @@ export function ProjectsSection() {
     });
 
     return () => observer.disconnect();
-  }, []);
+  }, [showAll]);
 
   return (
     <section className="min-h-screen py-20 relative overflow-hidden">
