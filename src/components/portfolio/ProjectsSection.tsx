@@ -1,8 +1,8 @@
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Github, Sparkles, Code2, Database, Cloud, Play, Brain, Shield, MessageSquare } from 'lucide-react';
-import { useEffect, useRef } from 'react';
+import { Github, Sparkles, Code2, Database, Cloud, Play, Brain, Shield, MessageSquare, ChevronDown, ChevronUp } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
 
 const projects = [
   {
@@ -110,8 +110,12 @@ const projects = [
   }
 ];
 
+const INITIAL_COUNT = 3;
+
 export function ProjectsSection() {
+  const [showAll, setShowAll] = useState(false);
   const projectRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const visibleProjects = showAll ? projects : projects.slice(0, INITIAL_COUNT);
 
   useEffect(() => {
     const observerOptions = {
@@ -166,7 +170,7 @@ export function ProjectsSection() {
 
         {/* Projects Grid */}
         <div className="grid gap-8 max-w-6xl mx-auto">
-          {projects.map((project, index) => {
+          {visibleProjects.map((project, index) => {
             const Icon = project.icon;
             return (
               <div 
@@ -352,8 +356,19 @@ export function ProjectsSection() {
           })}
         </div>
 
-        {/* Call to Action */}
-        <div className="text-center mt-20">
+        {/* View All / Collapse + GitHub */}
+        <div className="flex flex-col items-center gap-6 mt-12">
+          <button
+            onClick={() => setShowAll(!showAll)}
+            className="inline-flex items-center gap-2 px-8 py-3 rounded-full border border-accent/50 text-accent font-semibold tracking-widest text-sm uppercase hover:bg-accent/10 transition-all duration-300"
+          >
+            {showAll ? (
+              <>SHOW LESS <ChevronUp className="w-4 h-4" /></>
+            ) : (
+              <>VIEW ALL ({projects.length}) <ChevronDown className="w-4 h-4" /></>
+            )}
+          </button>
+
           <div className="inline-flex items-center gap-3 px-8 py-4 bg-card/50 backdrop-blur-sm border border-primary/20 rounded-full">
             <span className="text-muted-foreground">Want to see more projects?</span>
             <Button size="sm" className="bg-gradient-to-r from-primary to-accent hover:shadow-lg hover:shadow-primary/25 transition-all duration-300" onClick={() => window.open('https://github.com/Swayam8115', '_blank')}>
