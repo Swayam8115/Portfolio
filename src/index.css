@@ -2,260 +2,149 @@
 @tailwind components;
 @tailwind utilities;
 
-@theme reference;
-
-/* Portfolio Design System - Dark Theme with Creative Elements */
+/* Design tokens: cream paper, ink, and a box of sticker colours */
 
 @layer base {
   :root {
-    /* Dark Theme Portfolio Colors */
-    --background: 220 25% 8%;
-    --foreground: 210 20% 95%;
+    --background: 42 38% 95%;
+    --foreground: 30 10% 9%;
 
-    --card: 220 20% 12%;
-    --card-foreground: 210 20% 95%;
+    --card: 40 50% 99%;
+    --card-foreground: 30 10% 9%;
 
-    --popover: 220 20% 12%;
-    --popover-foreground: 210 20% 95%;
+    --popover: 40 50% 99%;
+    --popover-foreground: 30 10% 9%;
 
-    --primary: 270 100% 70%;
-    --primary-foreground: 220 25% 8%;
+    --primary: 30 10% 9%;
+    --primary-foreground: 42 38% 95%;
 
-    --secondary: 220 15% 15%;
-    --secondary-foreground: 210 20% 95%;
+    --secondary: 40 25% 89%;
+    --secondary-foreground: 30 10% 9%;
 
-    --muted: 220 15% 15%;
-    --muted-foreground: 210 10% 65%;
+    --muted: 40 25% 89%;
+    --muted-foreground: 30 6% 38%;
 
-    --accent: 195 100% 60%;
-    --accent-foreground: 220 25% 8%;
+    --accent: 228 88% 56%;
+    --accent-foreground: 0 0% 100%;
 
-    --destructive: 0 70% 60%;
-    --destructive-foreground: 210 20% 95%;
+    --destructive: 0 70% 50%;
+    --destructive-foreground: 0 0% 100%;
 
-    --border: 220 15% 20%;
-    --input: 220 15% 15%;
-    --ring: 270 100% 70%;
+    --border: 35 18% 80%;
+    --input: 35 18% 80%;
+    --ring: 228 88% 56%;
 
     --radius: 0.75rem;
 
-    /* Custom Portfolio Colors - Toned Down */
-    --neon-purple: 270 60% 55%;
-    --neon-cyan: 195 70% 45%;
-    --neon-green: 150 70% 45%;
-    --dark-surface: 220 20% 12%;
-    --darker-surface: 220 25% 8%;
-    
-    /* Gradients - Toned Down */
-    --gradient-primary: linear-gradient(135deg, hsl(270 60% 55%), hsl(195 70% 45%));
-    --gradient-secondary: linear-gradient(135deg, hsl(195 70% 45%), hsl(150 70% 45%));
-    --gradient-accent: linear-gradient(135deg, hsl(270 60% 55%), hsl(300 60% 55%));
-    
-    /* Geometric Patterns */
-    --pattern-dots: radial-gradient(circle at 1px 1px, hsl(270 100% 70% / 0.3) 1px, transparent 0);
-    --pattern-grid: linear-gradient(hsl(270 100% 70% / 0.1) 1px, transparent 1px), linear-gradient(90deg, hsl(270 100% 70% / 0.1) 1px, transparent 1px);
-    
-    /* Shadows & Glows */
-    --glow-primary: 0 0 30px hsl(270 100% 70% / 0.5);
-    --glow-accent: 0 0 20px hsl(195 100% 60% / 0.4);
-    --shadow-card: 0 10px 40px -10px hsl(220 25% 8% / 0.7);
-    
-    /* Animations */
-    --transition-smooth: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-    --transition-bounce: all 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
-
-    /* Remove dark mode toggle from sidebar section */
-    --sidebar-background: 220 20% 12%;
-    --sidebar-foreground: 210 20% 95%;
-    --sidebar-primary: 270 100% 70%;
-    --sidebar-primary-foreground: 220 25% 8%;
-    --sidebar-accent: 220 15% 15%;
-    --sidebar-accent-foreground: 210 20% 95%;
-    --sidebar-border: 220 15% 20%;
-    --sidebar-ring: 270 100% 70%;
+    /* Sticker palette */
+    --tomato: 9 88% 60%;
+    --lime: 78 72% 58%;
+    --sun: 45 100% 62%;
+    --pink: 330 85% 80%;
   }
-
-  /* Remove the dark mode section as we're always in dark mode */
 }
 
 @layer base {
-  /* * {
-    @apply border;
-  } */
+  html {
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+  }
 
   body {
-    @apply bg-background text-foreground overflow-x-hidden;
+    @apply bg-background text-foreground font-sans overflow-x-hidden;
+    /* Notebook dot grid */
+    background-image: radial-gradient(hsl(var(--foreground) / 0.09) 1px, transparent 1px);
+    background-size: 24px 24px;
+  }
+
+  ::selection {
+    background: hsl(var(--sun));
+    color: hsl(var(--foreground));
+  }
+
+  :focus-visible {
+    outline: 2px solid hsl(var(--accent));
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
   }
 }
 
 @layer components {
-  /* Custom Portfolio Components */
-  .portfolio-glow {
-    box-shadow: var(--glow-primary);
+  /* Paper grain so flat colour feels printed, not rendered */
+  .grain::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    pointer-events: none;
+    /* No blend mode: blending a fixed full-screen layer every frame is costly on slow devices */
+    opacity: 0.3;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.5 0 0 0 0 0.45 0 0 0 0 0.4 0 0 0 0.18 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   }
 
-  .portfolio-card {
-    @apply bg-card border border-border rounded-lg p-6;
-    box-shadow: var(--shadow-card);
-    transition: var(--transition-smooth);
+  /* Hard offset shadow, the "cut out and stuck on" look */
+  .paper {
+    @apply rounded-2xl border-2 border-foreground bg-card;
+    box-shadow: 4px 4px 0 hsl(var(--foreground));
   }
 
-  .portfolio-card:hover {
-    transform: translateY(-4px);
-    box-shadow: var(--glow-primary);
+  .paper-hover {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
   }
 
-  .gradient-text {
-    background: var(--gradient-primary);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
+  .paper-hover:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 6px 6px 0 hsl(var(--foreground));
   }
 
-  .gradient-border {
-    position: relative;
-    background: var(--gradient-primary);
-    padding: 2px;
-    border-radius: var(--radius);
-  }
-
-  .gradient-border > * {
-    background: hsl(var(--background));
-    border-radius: calc(var(--radius) - 2px);
-  }
-
-  .geometric-pattern {
-    background-image: var(--pattern-dots);
-    background-size: 20px 20px;
-  }
-
-  .grid-pattern {
-    background-image: var(--pattern-grid);
-    background-size: 20px 20px;
-  }
-
-  .floating-animation {
-    animation: float 6s ease-in-out infinite;
-  }
-
-  .pulse-glow {
-    animation: pulse-glow 2s ease-in-out infinite alternate;
-  }
-
-  @keyframes float {
-    0%, 100% { transform: translateY(0px); }
-    50% { transform: translateY(-10px); }
-  }
-
-  @keyframes pulse-glow {
-    0% { 
-      box-shadow: 0 0 20px hsl(270 100% 70% / 0.3);
-    }
-    100% { 
-      box-shadow: 0 0 40px hsl(270 100% 70% / 0.6);
-    }
-  }
-
-  @keyframes slide-in-left {
-    0% {
-      opacity: 0;
-      transform: translateX(-100px);
-    }
-    100% {
-      opacity: 1;
-      transform: translateX(0);
-    }
-  }
-
-  @keyframes slide-in-right {
-    0% {
-      opacity: 0;
-      transform: translateX(100px);
-    }
-    100% {
-      opacity: 1;
-      transform: translateX(0);
-    }
-  }
-
-  .animate-slide-in-left {
-    animation: slide-in-left 0.8s ease-out;
-  }
-
-  .animate-slide-in-right {
-    animation: slide-in-right 0.8s ease-out;
-  }
-
-  .perspective-1000 {
-    perspective: 1000px;
-  }
-
-  .rotate-y-12 {
-    transform: rotateY(12deg);
-  }
-
-  .animate-pulse-glow {
-    animation: pulse-glow 3s ease-in-out infinite;
-  }
-
-  /* Enhanced navbar animations */
-  .nav-item-hover {
-    position: relative;
-    overflow: hidden;
-  }
-
-  .nav-item-hover::before {
+  /* Strip of washi tape across the top of a note */
+  .tape::before {
     content: '';
     position: absolute;
-    top: 0;
-    left: -100%;
-    width: 100%;
-    height: 100%;
-    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
-    transition: left 0.5s;
+    top: -12px;
+    left: 50%;
+    width: 96px;
+    height: 24px;
+    transform: translateX(-50%) rotate(-3deg);
+    background: hsl(var(--sun) / 0.75);
+    border-left: 1px dashed hsl(var(--foreground) / 0.15);
+    border-right: 1px dashed hsl(var(--foreground) / 0.15);
   }
 
-  .nav-item-hover:hover::before {
-    left: 100%;
+  .squiggle {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='8' viewBox='0 0 24 8'%3E%3Cpath d='M0 4 Q6 0 12 4 T24 4' fill='none' stroke='%23e8553e' stroke-width='2.2'/%3E%3C/svg%3E");
+    background-repeat: repeat-x;
+    background-position: 0 100%;
+    background-size: 24px 8px;
+    padding-bottom: 6px;
   }
 
-  /* Animated nodes for intro section */
-  .animated-nodes {
-    animation: rotate-nodes 10s linear infinite;
+  /* Data packet travelling along a pipeline edge */
+  .flow-line {
+    stroke-dasharray: 3 5;
+    animation: flow 1.2s linear infinite;
   }
 
-  @keyframes rotate-nodes {
-    0% { transform: rotate(0deg); }
-    100% { transform: rotate(360deg); }
+  @keyframes flow {
+    to {
+      stroke-dashoffset: -16;
+    }
   }
 
-  /* Neon glow effects */
-  .neon-glow-primary {
-    box-shadow: 0 0 20px hsl(270 100% 70% / 0.5);
+  .backface-hidden {
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
   }
 
-  .neon-glow-accent {
-    box-shadow: 0 0 20px hsl(195 100% 60% / 0.5);
-  }
-
-  .neon-glow-green {
-    box-shadow: 0 0 20px hsl(150 100% 60% / 0.5);
-  }
-
-  /* Shadow glow utilities */
-  .shadow-glow-primary {
-    box-shadow: 0 0 20px hsl(var(--primary) / 0.3);
-  }
-
-  .shadow-glow-accent {
-    box-shadow: 0 0 20px hsl(var(--accent) / 0.3);
-  }
-
-  .shadow-glow-success {
-    box-shadow: 0 0 20px hsl(var(--neon-green) / 0.3);
-  }
-
-  .shadow-glow-purple {
-    box-shadow: 0 0 20px hsl(270 91% 65% / 0.3);
+  @media (prefers-reduced-motion: reduce) {
+    .flow-line {
+      animation: none;
+    }
   }
 }

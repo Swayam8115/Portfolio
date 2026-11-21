@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
+import { MotionConfig } from 'motion/react';
 import { PortfolioNav } from './PortfolioNav';
 import { IntroSection } from './IntroSection';
+import { AskAgentSection } from './AskAgentSection';
 import { ExperienceSection } from './ExperienceSection';
 import { ProjectsSection } from './ProjectsSection';
 import { SkillsSection } from './SkillsSection';
@@ -8,95 +10,64 @@ import { AchievementsSection } from './AchievementsSection';
 import { ContactSection } from './ContactSection';
 import { FooterSection } from './FooterSection';
 
-export function PortfolioMain() {
-  const [activeSection, setActiveSection] = useState('intro');
+function useActiveSection(ids: string[]) {
+  const [active, setActive] = useState('');
 
-  // Handle scroll-based section detection
   useEffect(() => {
-    const handleScroll = () => {
-      const sections = ['intro', 'experience', 'projects', 'skills', 'achievements', 'contact'];
-      const scrollPosition = window.scrollY + window.innerHeight / 2;
-
-      for (const sectionId of sections) {
-        const element = document.getElementById(sectionId);
-        if (element) {
-          const { offsetTop, offsetHeight } = element;
-          if (scrollPosition >= offsetTop && scrollPosition < offsetTop + offsetHeight) {
-            setActiveSection(sectionId);
-            break;
-          }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) setActive(entry.target.id);
         }
-      }
-    };
+      },
+      { rootMargin: '-45% 0px -50% 0px' },
+    );
+    ids.forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) observer.observe(el);
+    });
+    return () => observer.disconnect();
+  }, [ids]);
 
-    window.addEventListener('scroll', handleScroll);
-    handleScroll(); // Call once to set initial state
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
+  return active;
+}
 
-  const scrollToSection = (sectionId: string) => {
-    const element = document.getElementById(sectionId);
-    if (element) {
-      element.scrollIntoView({ behavior: 'smooth' });
-    }
-  };
+const observedIds = ['intro', 'ask', 'experience', 'work', 'toolbox', 'extras', 'contact'];
+
+export function PortfolioMain() {
+  const activeSection = useActiveSection(observedIds);
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
-      <PortfolioNav 
-        activeSection={activeSection} 
-        onSectionChange={scrollToSection} 
-      />
-      
-      {/* Main Content */}
-      <main className="relative">
-        <section id="intro">
-          <IntroSection />
-        </section>
-        <section id="experience">
-          <ExperienceSection />
-        </section>
-        <section id="projects">
-          <ProjectsSection />
-        </section>
-        <section id="skills">
-          <SkillsSection />
-        </section>
-        <section id="achievements">
-          <AchievementsSection />
-        </section>
-        <section id="contact">
-          <ContactSection />
-        </section>
+    <MotionConfig reducedMotion="user">
+      <div className="grain min-h-screen">
+        <PortfolioNav activeSection={activeSection} />
+
+        <main>
+          <section id="intro">
+            <IntroSection />
+          </section>
+          <section id="ask" className="scroll-mt-16">
+            <AskAgentSection />
+          </section>
+          <section id="experience" className="scroll-mt-16">
+            <ExperienceSection />
+          </section>
+          <section id="work" className="scroll-mt-16">
+            <ProjectsSection />
+          </section>
+          <section id="toolbox" className="scroll-mt-16">
+            <SkillsSection />
+          </section>
+          <section id="extras" className="scroll-mt-16">
+            <AchievementsSection />
+          </section>
+          <section id="contact" className="scroll-mt-16">
+            <ContactSection />
+          </section>
+        </main>
+
         <FooterSection />
-      </main>
-
-      {/* Section Indicator */}
-      <div className="fixed right-4 top-1/2 transform -translate-y-1/2 z-40 hidden lg:flex flex-col space-y-3">
-        {['intro', 'experience', 'projects', 'skills', 'achievements', 'contact'].map((section) => (
-          <button
-            key={section}
-            onClick={() => scrollToSection(section)}
-            className={`w-3 h-3 rounded-full border-2 transition-all duration-300 hover:scale-110 ${
-              activeSection === section
-                ? 'bg-primary border-primary shadow-glow-primary'
-                : 'border-muted-foreground hover:border-primary'
-            }`}
-            aria-label={`Go to ${section} section`}
-          />
-        ))}
       </div>
-
-      <div className="fixed top-0 left-0 w-full h-1 bg-muted z-50">
-        <div 
-          className="h-full bg-gradient-primary transition-all duration-300 ease-out"
-          style={{
-            width: typeof window !== 'undefined' 
-              ? `${(window.scrollY / (document.documentElement.scrollHeight - window.innerHeight)) * 100}%`
-              : '0%'
-          }}
-        />
-      </div>
-    </div>
+    </MotionConfig>
   );
 }

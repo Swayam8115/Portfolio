@@ -1,191 +1,129 @@
-import { Badge } from '@/components/ui/badge';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Building, MapPin, Calendar } from 'lucide-react';
+import { motion } from 'motion/react';
+import { ArrowUpRight, Award, CalendarDays, MapPin } from 'lucide-react';
+import { experience } from '@/data/portfolio';
+import { Reveal, Section } from './Reveal';
+
+// Rotating one-liners under the section heading
+const headerNotes = [
+  "real teams, real deadlines",
+  "where I learned prod is not localhost",
+  "my code reviewers have seen things",
+  "three internships, zero production outages I'll admit to",
+  "where 'quick fix' meant three days",
+  "I now say 'let's take this offline' unironically",
+  "certificates attached, because trust issues",
+];
+
+// Widths of the redaction bars on a role whose details aren't written yet
+const redactions = [92, 74, 86, 58];
+
+/** Stand-in for a current role: blacked-out lines and a stamp until there's something to share. */
+function Classified({ teaser }: { teaser?: string }) {
+  return (
+    <div className="relative mt-6 overflow-hidden rounded-xl border-2 border-dashed border-foreground/25 bg-background/60 p-5 md:p-6">
+      <div className="space-y-3 pr-24" aria-hidden>
+        {redactions.map((w, i) => (
+          <motion.div
+            key={i}
+            className="h-3.5 origin-left rounded-sm bg-foreground/85"
+            style={{ width: `${w}%` }}
+            initial={{ scaleX: 0 }}
+            whileInView={{ scaleX: 1 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.5, delay: 0.2 + i * 0.12, ease: 'easeOut' }}
+          />
+        ))}
+      </div>
+      <motion.span
+        className="absolute right-4 top-4 rounded-md border-[3px] border-tomato px-2 py-0.5 font-display text-base font-extrabold uppercase tracking-widest text-tomato md:text-lg"
+        initial={{ opacity: 0, scale: 1.8, rotate: -20 }}
+        whileInView={{ opacity: 1, scale: 1, rotate: -8 }}
+        viewport={{ once: true }}
+        transition={{ type: 'spring', stiffness: 300, damping: 14, delay: 0.8 }}
+      >
+        Classified
+      </motion.span>
+      <p className="mt-5 font-hand text-2xl leading-tight">
+        {teaser ?? "Currently shipping. Details unlock once I've built something I'm allowed to talk about."}
+      </p>
+    </div>
+  );
+}
 
 export function ExperienceSection() {
   return (
-    <section className="min-h-screen py-20 relative">
-      {/* Background Elements */}
-      <div className="absolute inset-0 grid-pattern opacity-20" />
-      
-      <div className="container mx-auto px-6 relative z-10">
-        <div className="text-center mb-16 animate-fade-in-up">
-          <h2 className="text-4xl lg:text-5xl font-bold mb-6">
-            <span className="gradient-text">Experience</span>
-          </h2>
-          <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
-            My professional journey in software development and AI
-          </p>
-        </div>
-
-        <div className="max-w-4xl mx-auto space-y-8">
-          {/* Suzlon Energy */}
-          <Card className="portfolio-card group">
-            <CardHeader className="pb-4">
-              <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-                <div className="space-y-2">
-                  <CardTitle className="text-2xl text-primary group-hover:text-neon-cyan transition-colors">
-                    Suzlon Energy Ltd.
-                  </CardTitle>
-                  <div className="flex items-center gap-2 text-accent">
-                    <Building className="w-4 h-4" />
-                    <span className="font-semibold">Gen AI Intern</span>
-                  </div>
+    <Section index="02 · experience" title="Where I've shipped." notes={headerNotes}>
+      <div className="space-y-12">
+        {experience.map((job, i) => (
+          <Reveal key={job.company} delay={i * 0.1}>
+            <article className="paper tape relative p-6 md:p-8">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center gap-2">
+                  {job.current && (
+                    <span className="inline-flex items-center gap-1.5 rounded-full border-2 border-foreground bg-lime px-2.5 py-1 font-mono text-xs font-semibold uppercase">
+                      <span className="relative flex h-2 w-2">
+                        <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-tomato opacity-75 motion-reduce:animate-none" />
+                        <span className="relative inline-flex h-2 w-2 rounded-full bg-tomato" />
+                      </span>
+                      now
+                    </span>
+                  )}
+                  <span className="inline-flex items-center gap-1.5 rounded-full border-2 border-foreground bg-sun px-3 py-1 font-mono text-sm font-semibold shadow-[2px_2px_0_hsl(var(--foreground))]">
+                    <CalendarDays className="h-4 w-4" />
+                    {job.period}
+                  </span>
                 </div>
-                <div className="space-y-2 lg:text-right">
-                  <div className="flex items-center gap-2 text-muted-foreground">
-                    <MapPin className="w-4 h-4" />
-                    <span>Pune</span>
-                  </div>
-                  <div className="flex items-center gap-2 text-muted-foreground">
-                    <Calendar className="w-4 h-4" />
-                    <span>June 2026 - July 2026</span>
-                  </div>
-                </div>
+                {job.location && (
+                  <span className="inline-flex items-center gap-1 font-mono text-sm font-medium">
+                    <MapPin className="h-4 w-4" />
+                    {job.location}
+                  </span>
+                )}
               </div>
-            </CardHeader>
-            <CardContent className="space-y-6">
-              <div className="grid gap-6">
-                <div className="space-y-3">
-                  <div className="flex items-start gap-3">
-                    <div className="w-2 h-2 bg-primary rounded-full mt-2 flex-shrink-0" />
-                    <div>
-                      <h4 className="font-semibold text-foreground mb-2 flex flex-wrap items-center gap-2">
-                        Use Case Discovery
-                        <Badge variant="secondary" className="text-xs">Data Analysis</Badge>
-                      </h4>
-                      <p className="text-muted-foreground leading-relaxed">
-                        Conducting EDA on company's financial records using Databricks and SQL to identify and
-                        scope high impact Gen AI automation opportunities, enabling data driven decision making across the department.
-                      </p>
-                    </div>
-                  </div>
-                </div>
+              <h3 className="mt-4 font-display text-3xl font-extrabold tracking-tight">{job.company}</h3>
+              <p className="-rotate-1 font-hand text-3xl text-accent">{job.role}</p>
 
-                <div className="space-y-3">
-                  <div className="flex items-start gap-3">
-                    <div className="w-2 h-2 bg-accent rounded-full mt-2 flex-shrink-0" />
-                    <div>
-                      <h4 className="font-semibold text-foreground mb-2 flex flex-wrap items-center gap-2">
-                        Finance Domain AI Solutioning
-                        <Badge variant="secondary" className="text-xs">Gen AI</Badge>
-                      </h4>
-                      <p className="text-muted-foreground leading-relaxed">
-                        Scoping and prototyping Gen AI use cases for the finance function, delivering
-                        modular, production ready pipelines on Databricks for efficient and scalable financial data processing.
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <div className="pt-4 border-t border-border">
-                <h5 className="text-sm font-semibold text-muted-foreground mb-3">Technologies Used</h5>
-                <div className="flex flex-wrap gap-2">
-                  {['Databricks', 'SQL', 'Gen AI', 'EDA', 'Python', 'Finance AI'].map((skill) => (
-                    <Badge key={skill} variant="outline" className="text-xs border-primary/30 text-primary">
-                      {skill}
-                    </Badge>
+              {job.points.length > 0 ? (
+                <ul className="mt-6 grid gap-5 md:grid-cols-2">
+                  {job.points.map((point) => (
+                    <li key={point.title} className="flex gap-3">
+                      <span className="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full border-2 border-foreground bg-lime" />
+                      <div>
+                        <p className="font-semibold">{point.title}</p>
+                        <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{point.body}</p>
+                      </div>
+                    </li>
                   ))}
-                </div>
-              </div>
-            </CardContent>
-          </Card>
+                </ul>
+              ) : (
+                <Classified teaser={job.teaser} />
+              )}
 
-          {/* JustNowJobs */}
-          <Card className="portfolio-card group">
-            <CardHeader className="pb-4">
-              <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-                <div className="space-y-2">
-                  <CardTitle className="text-2xl text-primary group-hover:text-neon-cyan transition-colors">
-                    JustNowJobs
-                  </CardTitle>
-                  <div className="flex items-center gap-2 text-accent">
-                    <Building className="w-4 h-4" />
-                    <span className="font-semibold">Software Engineering Intern</span>
+              {(job.stack.length > 0 || job.certificate) && (
+                <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t-2 border-dashed border-foreground/20 pt-5">
+                  <div className="flex flex-wrap gap-1.5">
+                    {job.stack.map((s) => (
+                      <span key={s} className="rounded-full border border-foreground/30 px-2 py-0.5 font-mono text-[11px]">
+                        {s}
+                      </span>
+                    ))}
                   </div>
+                  {job.certificate && (
+                    <a
+                      href={job.certificate}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex shrink-0 items-center gap-1.5 rounded-full border-2 border-foreground bg-sun px-3 py-1 text-xs font-semibold shadow-[2px_2px_0_hsl(var(--foreground))] transition-transform hover:-translate-y-0.5"
+                    >
+                      <Award className="h-3.5 w-3.5" /> View certificate <ArrowUpRight className="h-3.5 w-3.5" />
+                    </a>
+                  )}
                 </div>
-                <div className="space-y-2 lg:text-right">
-                  <div className="flex items-center gap-2 text-muted-foreground">
-                    <MapPin className="w-4 h-4" />
-                    <span>Remote</span>
-                  </div>
-                  <div className="flex items-center gap-2 text-muted-foreground">
-                    <Calendar className="w-4 h-4" />
-                    <span>June 2025 - August 2025</span>
-                  </div>
-                </div>
-              </div>
-            </CardHeader>
-            <CardContent className="space-y-6">
-              <div className="grid gap-6">
-                <div className="space-y-3">
-                  <div className="flex items-start gap-3">
-                    <div className="w-2 h-2 bg-primary rounded-full mt-2 flex-shrink-0" />
-                    <div>
-                      <h4 className="font-semibold text-foreground mb-2 flex flex-wrap items-center gap-2">
-                        Langgraph & LangChain Integration
-                        <Badge variant="secondary" className="text-xs">Gen AI</Badge>
-                      </h4>
-                      <p className="text-muted-foreground leading-relaxed">
-                        Developed AI-driven backend services using Retrieval-Augmented 
-                        Generation (RAG), LangChain, and LangGraph to power a smart and scalable 
-                        talent-opportunity matching platform.
-                      </p>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="space-y-3">
-                  <div className="flex items-start gap-3">
-                    <div className="w-2 h-2 bg-accent rounded-full mt-2 flex-shrink-0" />
-                    <div>
-                      <h4 className="font-semibold text-foreground mb-2 flex flex-wrap items-center gap-2">
-                        Python Backend Development
-                        <Badge variant="secondary" className="text-xs">Backend</Badge>
-                      </h4>
-                      <p className="text-muted-foreground leading-relaxed">
-                        Built scalable backend services in Python to support platform growth, 
-                        focusing on performance optimization and clean architecture.
-                      </p>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="space-y-3">
-                  <div className="flex items-start gap-3">
-                    <div className="w-2 h-2 bg-neon-green rounded-full mt-2 flex-shrink-0" />
-                    <div>
-                      <h4 className="font-semibold text-foreground mb-2 flex flex-wrap items-center gap-2">
-                        Distributed Task Management
-                        <Badge variant="secondary" className="text-xs">DevOps</Badge>
-                      </h4>
-                      <p className="text-muted-foreground leading-relaxed">
-                        Independently improved backend architecture and delivering modular, maintainable, 
-                        well-documented code with Celery + Redis for scalable task queues, efficient data flow, 
-                        and future extensibility.
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Skills Used */}
-              <div className="pt-4 border-t border-border">
-                <h5 className="text-sm font-semibold text-muted-foreground mb-3">Technologies Used</h5>
-                <div className="flex flex-wrap gap-2">
-                  {['Python', 'LangChain', 'LangGraph', 'RAG', 'Celery', 'Redis', 'Backend APIs'].map((skill) => (
-                    <Badge key={skill} variant="outline" className="text-xs border-primary/30 text-primary">
-                      {skill}
-                    </Badge>
-                  ))}
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-
-        </div>
+              )}
+            </article>
+          </Reveal>
+        ))}
       </div>
-    </section>
+    </Section>
   );
 }

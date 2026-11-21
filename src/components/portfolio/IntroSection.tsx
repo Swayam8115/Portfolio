@@ -1,194 +1,159 @@
-import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
-import { ArrowDown, Github, Linkedin, Download } from 'lucide-react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { motion } from 'motion/react';
+import { ArrowDown, ArrowUpRight, Clock, GraduationCap, MapPin } from 'lucide-react';
+import { profile } from '@/data/portfolio';
+import { Sticker } from './Sticker';
+import type { StickerColor } from './stickerColors';
+
+function useLocalTime(timeZone: string) {
+  const format = () =>
+    new Intl.DateTimeFormat('en-GB', { timeZone, hour: '2-digit', minute: '2-digit' }).format(new Date());
+  const [time, setTime] = useState(format);
+
+  useEffect(() => {
+    const id = setInterval(() => setTime(format()), 15_000);
+    return () => clearInterval(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [timeZone]);
+
+  return time;
+}
+
+const stickers: { label: string; color: StickerColor; rotate: number; style: CSSProperties; desktopOnly?: boolean }[] = [
+  { label: 'LangGraph', color: 'cobalt', rotate: -8, style: { top: '5%', left: '4%' } },
+  { label: 'Python', color: 'sun', rotate: 6, style: { top: '6%', right: '5%' } },
+  { label: 'multi-agent', color: 'lime', rotate: -4, style: { top: '42%', left: '2%' } },
+  { label: 'React', color: 'cobalt', rotate: 4, style: { top: '38%', right: '3%' } },
+  { label: 'Gemini', color: 'pink', rotate: -12, style: { bottom: '20%', left: '7%' } },
+  { label: 'MySQL', color: 'cobalt', rotate: 8, style: { bottom: '17%', right: '9%' } },
+  { label: 'FastAPI', color: 'paper', rotate: 10, style: { bottom: '5%', left: '28%' }, desktopOnly: true },
+  { label: 'Redis', color: 'paper', rotate: -6, style: { bottom: '4%', right: '30%' }, desktopOnly: true },
+  { label: 'Kafka', color: 'sun', rotate: 7, style: { top: '23%', left: '3%' } },
+  { label: 'Spring Boot', color: 'lime', rotate: -5, style: { top: '21%', right: '2%' } },
+  { label: 'Go', color: 'paper', rotate: 12, style: { top: '60%', left: '5%' } },
+  { label: 'Backend', color: 'tomato', rotate: -9, style: { top: '57%', right: '4%' } },
+];
+
+const links = [
+  { label: 'Resume', href: profile.resume },
+  { label: 'GitHub', href: profile.github },
+  { label: 'LinkedIn', href: profile.linkedin },
+];
+
+const pop = (delay: number) => ({
+  initial: { opacity: 0, y: 24 },
+  animate: { opacity: 1, y: 0 },
+  transition: { type: 'spring' as const, stiffness: 120, damping: 18, delay },
+});
 
 export function IntroSection() {
+  const deskRef = useRef<HTMLDivElement>(null);
+  const time = useLocalTime(profile.timezone);
+
   return (
-    <section className="min-h-screen flex items-center justify-center relative overflow-hidden">
-      {/* Background Pattern */}
-      <div className="absolute inset-0 geometric-pattern opacity-30" />
-      <div className="absolute inset-0 bg-gradient-to-br from-background via-background to-background/80" />
-      
-      {/* Advanced Floating Tech Elements */}
-      <div className="absolute top-20 left-20 w-32 h-32 border-2 border-primary/30 rounded-lg rotate-12 floating-animation">
-        <div className="absolute inset-4 border border-primary/20 rounded-md">
-          <div className="absolute top-1 left-1 w-2 h-2 bg-primary/50 rounded-full animate-pulse" />
-          <div className="absolute bottom-1 right-1 w-1 h-1 bg-accent/50 rounded-full animate-pulse" style={{ animationDelay: '1s' }} />
+    <div className="container grid items-center gap-12 pb-12 pt-28 md:pt-36 lg:min-h-[100svh] lg:gap-10 lg:pt-24 lg:grid-cols-12 lg:pb-16">
+      <div className="lg:col-span-7 xl:col-span-6">
+        <motion.p {...pop(0.1)} className="-rotate-3 font-hand text-3xl text-tomato md:text-4xl">
+          hey there, I'm
+        </motion.p>
+
+        <motion.h1
+          {...pop(0.2)}
+          className="mt-1 font-display text-[clamp(4rem,10vw,8.5rem)] font-extrabold leading-[0.85] tracking-[-0.04em]"
+        >
+          Swayam
+          <br />
+          Patel<span className="text-tomato">.</span>
+        </motion.h1>
+
+        <motion.p {...pop(0.35)} className="mt-6 max-w-xl text-lg leading-relaxed md:text-xl">
+          Final Year Computer Science Engineering student at IIIT Pune, passionate about building innovative
+          solutions with <span className="squiggle font-semibold">AI</span>, full-stack development,{' '}
+          <span className="squiggle font-semibold">backend and scalable system architecture</span>.
+        </motion.p>
+
+        <motion.ul {...pop(0.45)} className="mt-6 flex flex-wrap gap-2 font-mono text-xs">
+          <li className="inline-flex items-center gap-1.5 rounded-full border border-foreground/30 bg-card px-3 py-1">
+            <GraduationCap className="h-3.5 w-3.5" /> {profile.role}
+          </li>
+          <li className="inline-flex items-center gap-1.5 rounded-full border border-foreground/30 bg-card px-3 py-1">
+            <MapPin className="h-3.5 w-3.5" /> {profile.location}
+          </li>
+          <li className="inline-flex items-center gap-1.5 rounded-full border border-foreground/30 bg-card px-3 py-1">
+            <Clock className="h-3.5 w-3.5" /> {time} IST
+          </li>
+        </motion.ul>
+
+        <motion.div {...pop(0.55)} className="mt-8 flex flex-wrap items-center gap-2.5">
+          <a
+            href="#ask"
+            className="paper paper-hover inline-flex items-center gap-2 bg-accent px-4 py-2.5 font-display font-bold text-accent-foreground"
+          >
+            Ask my agent <ArrowDown className="h-4 w-4" />
+          </a>
+          {links.map((link) => (
+            <a
+              key={link.label}
+              href={link.href}
+              target="_blank"
+              rel="noreferrer"
+              className="paper paper-hover inline-flex items-center gap-1 px-3.5 py-2.5 font-display font-semibold"
+            >
+              {link.label} <ArrowUpRight className="h-4 w-4" />
+            </a>
+          ))}
+        </motion.div>
+      </div>
+
+      {/* The desk: everything playful lives inside this one frame */}
+      <motion.div {...pop(0.3)} className="lg:col-span-5 xl:col-span-6">
+        <div
+          ref={deskRef}
+          className="paper relative h-[26rem] overflow-hidden bg-secondary/60 md:h-[31rem]"
+          style={{
+            backgroundImage: 'radial-gradient(hsl(var(--foreground) / 0.12) 1px, transparent 1px)',
+            backgroundSize: '18px 18px',
+          }}
+        >
+          <motion.figure
+            drag
+            dragConstraints={deskRef}
+            dragElastic={0.2}
+            initial={{ opacity: 0, rotate: 18, y: 40 }}
+            animate={{ opacity: 1, rotate: 4, y: 0 }}
+            transition={{ type: 'spring', stiffness: 90, damping: 14, delay: 0.5 }}
+            whileHover={{ rotate: 1, scale: 1.03 }}
+            whileDrag={{ rotate: -3, scale: 1.08, zIndex: 40, cursor: 'grabbing' }}
+            className="absolute left-[calc(50%-7rem)] top-[14%] z-10 w-56 cursor-grab touch-none select-none border-2 border-foreground bg-card p-2.5 pb-1.5 shadow-[5px_5px_0_hsl(var(--foreground))] md:left-[calc(50%-9.5rem)] md:w-[19rem] md:p-3.5"
+          >
+            <img
+              src={profile.photo}
+              alt={profile.photoAlt}
+              draggable={false}
+              className="aspect-square w-full border border-foreground/20 object-cover"
+            />
+            <figcaption className="mt-1.5 text-center font-hand text-xl leading-none md:text-2xl">me, mid-debug</figcaption>
+          </motion.figure>
+
+          {stickers.map((s, i) => (
+            <Sticker
+              key={s.label}
+              color={s.color}
+              rotate={s.rotate}
+              delay={0.7 + i * 0.07}
+              constraints={deskRef}
+              className={`absolute ${s.desktopOnly ? 'hidden md:block' : ''}`}
+              style={s.style}
+            >
+              {s.label}
+            </Sticker>
+          ))}
         </div>
-      </div>
-      
-      <div className="absolute top-40 right-20 w-24 h-24 border-2 border-accent/30 rotate-45 floating-animation" style={{ animationDelay: '2s' }}>
-        <div className="absolute inset-2 grid grid-cols-2 gap-1">
-          <div className="bg-accent/20 rounded-sm animate-pulse" />
-          <div className="bg-primary/20 rounded-sm animate-pulse" style={{ animationDelay: '0.5s' }} />
-          <div className="bg-neon-green/20 rounded-sm animate-pulse" style={{ animationDelay: '1s' }} />
-          <div className="bg-accent/30 rounded-sm animate-pulse" style={{ animationDelay: '1.5s' }} />
-        </div>
-      </div>
-      
-      <div className="absolute bottom-40 left-40 w-16 h-16 border-2 border-neon-green/30 rounded-full floating-animation" style={{ animationDelay: '4s' }}>
-        <div className="absolute inset-1 border border-neon-green/20 rounded-full">
-          <div className="absolute inset-2 bg-neon-green/10 rounded-full animate-pulse" />
-        </div>
-      </div>
-      
-      {/* Animated Circuit Lines */}
-      <div className="absolute top-1/4 left-1/4 w-64 h-64 opacity-20">
-        <svg className="w-full h-full" viewBox="0 0 200 200">
-          <path d="M20 20 L180 20 L180 180 L20 180 Z" stroke="hsl(270 100% 70%)" strokeWidth="1" fill="none" className="animate-pulse" />
-          <circle cx="50" cy="50" r="3" fill="hsl(195 100% 60%)" className="animate-pulse" style={{ animationDelay: '1s' }} />
-          <circle cx="150" cy="150" r="2" fill="hsl(150 100% 60%)" className="animate-pulse" style={{ animationDelay: '2s' }} />
-          <path d="M50 50 L150 150" stroke="hsl(195 100% 60%)" strokeWidth="0.5" className="animate-pulse" style={{ animationDelay: '0.5s' }} />
-        </svg>
-      </div>
-      
-      {/* Connected Nodes Pattern */}
-      <div className="absolute bottom-1/4 right-1/4 w-48 h-48 opacity-30">
-        <svg className="w-full h-full animate-pulse" viewBox="0 0 150 150">
-          <g className="animated-nodes">
-            <circle cx="25" cy="25" r="2" fill="hsl(270 100% 70%)" />
-            <circle cx="125" cy="25" r="2" fill="hsl(195 100% 60%)" />
-            <circle cx="75" cy="125" r="2" fill="hsl(150 100% 60%)" />
-            <line x1="25" y1="25" x2="125" y2="25" stroke="hsl(270 100% 70%)" strokeWidth="0.5" />
-            <line x1="125" y1="25" x2="75" y2="125" stroke="hsl(195 100% 60%)" strokeWidth="0.5" />
-            <line x1="75" y1="125" x2="25" y2="25" stroke="hsl(150 100% 60%)" strokeWidth="0.5" />
-          </g>
-        </svg>
-      </div>
-      
-      {/* Main Content */}
-      <div className="container mx-auto px-6 z-10">
-        <div className="grid lg:grid-cols-2 gap-12 items-center">
-          
-          {/* Left Content */}
-          <div className="space-y-8 animate-slide-in-left">
-            <div className="space-y-4">
-              <Badge variant="secondary" className="text-primary border-primary/30">
-                CSE Student • IIIT Pune
-              </Badge>
-              <div>
-                <h1 className="text-4xl lg:text-6xl xl:text-7xl font-bold mb-4 leading-tight">
-                  <span className="gradient-text">Hello,</span>
-                  <br />
-                  I'm <span className="text-neon-cyan">Swayam Patel</span>
-                </h1>
-                <div className="flex items-center gap-2 mb-4">
-                  <div className="w-2 h-2 bg-neon-green rounded-full animate-pulse" />
-                  <p className="text-lg text-accent">Surat, Gujarat, India</p>
-                </div>
-                <p className="text-lg lg:text-xl text-muted-foreground max-w-lg leading-relaxed">
-                  Final Year Computer Science Engineering student at IIIT Pune, 
-                  passionate about building innovative solutions with <span className="text-primary font-semibold">AI</span> and 
-                  <span className="text-neon-cyan font-semibold"> full-stack development</span>.
-                </p>
-              </div>
-            </div>
-            
-            <div className="flex flex-wrap gap-4">
-              <Button 
-                size="lg" 
-                className="bg-gradient-primary hover:shadow-glow-primary transition-all duration-300"
-                onClick={() => window.open('https://drive.google.com/file/d/1zRIE0skYmzSSCyuaCWSfBfGx_s9WD0d_/view?usp=drive_link', '_blank')}
-              >
-                Resume
-              </Button>
-              <Button 
-                variant="outline" 
-                size="lg" 
-                className="border-primary/30 hover:bg-primary/10"
-                onClick={() => window.open('https://github.com/Swayam8115', '_blank')}
-              >
-                <Github className="w-5 h-5 mr-2" />
-                GitHub
-              </Button>
-              <Button 
-                variant="outline" 
-                size="lg" 
-                className="border-accent/30 hover:bg-accent/10"
-                onClick={() => window.open('https://www.linkedin.com/in/swayam-patel-4032a7297/', '_blank')}
-              >
-                <Linkedin className="w-5 h-5 mr-2" />
-                LinkedIn
-              </Button>
-            </div>
-          </div>
-          
-          {/* Right Visual - Tech Character */}
-          <div className="relative animate-slide-in-right">
-            <div className="relative w-full max-w-lg mx-auto">
-              {/* Glowing Background Effects */}
-              <div className="absolute -inset-12 bg-gradient-to-br from-primary/20 via-neon-cyan/20 to-neon-purple/20 rounded-full blur-3xl animate-pulse" />
-              <div className="absolute -inset-8 bg-gradient-to-tl from-accent/10 via-transparent to-neon-green/10 rounded-full blur-2xl animate-pulse" style={{ animationDelay: '1s' }} />
-              
-              {/* Main Image Container */}
-              <div className="relative h-96 flex items-center justify-center">
-                <div className="relative z-10">
-                  {/* Character Image */}
-                  <div className="relative w-80 h-80 rounded-full overflow-hidden border-2 border-gradient-to-br from-primary via-neon-cyan to-neon-purple shadow-2xl">
-                    <img 
-                      src="/Image_banner.jpg" 
-                      alt="Tech Developer Character"
-                      className="w-full h-full object-cover scale-110 hover:scale-125 transition-transform duration-700 ease-out"
-                    />
-                    
-                    {/* Animated Scanning Overlay */}
-                    <div className="absolute inset-0 bg-gradient-to-t from-transparent via-primary/5 to-transparent animate-pulse" />
-                    <div className="absolute inset-0 bg-gradient-to-r from-transparent via-neon-cyan/10 to-transparent animate-pulse" style={{ animationDelay: '1s' }} />
-                    
-                    {/* Glowing Ring Effect */}
-                    <div className="absolute -inset-2 rounded-full border border-primary/30 animate-pulse" />
-                    <div className="absolute -inset-4 rounded-full border border-neon-cyan/20 animate-pulse" style={{ animationDelay: '0.5s' }} />
-                  </div>
-                  
-                  {/* Status Indicator */}
-                  <div className="absolute -bottom-2 -right-2 bg-card/90 backdrop-blur-sm border border-primary/40 px-4 py-2 rounded-full text-sm font-bold text-primary animate-pulse shadow-lg">
-                    • DEVELOPER MODE
-                  </div>
-                  
-                  {/* Floating Tech Elements */}
-                  <div className="absolute -top-4 -left-4 p-2 bg-card/90 backdrop-blur-sm border border-primary/40 rounded-lg floating-animation shadow-lg">
-                    <div className="font-mono text-xs text-primary">{'{ AI }'}</div>
-                  </div>
-                  
-                  <div className="absolute -top-2 -right-6 p-2 bg-card/90 backdrop-blur-sm border border-neon-cyan/40 rounded-lg floating-animation shadow-lg" style={{ animationDelay: '1s' }}>
-                    <div className="font-mono text-xs text-neon-cyan">{'</>'}</div>
-                  </div>
-                  
-                  <div className="absolute -bottom-4 -left-6 p-2 bg-card/90 backdrop-blur-sm border border-accent/40 rounded-lg floating-animation shadow-lg" style={{ animationDelay: '2s' }}>
-                    <div className="font-mono text-xs text-accent">{'🚀'}</div>
-                  </div>
-                  
-                  <div className="absolute -bottom-6 -right-16 p-2 bg-card/90 backdrop-blur-sm border border-neon-green/40 rounded-lg floating-animation shadow-lg" style={{ animationDelay: '3s' }}>
-                    <div className="font-mono text-xs text-neon-green">{'+++'}</div>
-                  </div>
-                </div>
-                
-                {/* Orbiting Particles */}
-                <div className="absolute inset-0">
-                  <div className="w-full h-full relative animate-spin" style={{ animationDuration: '30s' }}>
-                    <div className="absolute top-4 left-1/2 w-2 h-2 bg-primary rounded-full -translate-x-1/2 animate-pulse" />
-                    <div className="absolute bottom-4 left-1/2 w-1.5 h-1.5 bg-neon-cyan rounded-full -translate-x-1/2 animate-pulse" style={{ animationDelay: '0.5s' }} />
-                    <div className="absolute left-4 top-1/2 w-2.5 h-2.5 bg-accent rounded-full -translate-y-1/2 animate-pulse" style={{ animationDelay: '1s' }} />
-                    <div className="absolute right-4 top-1/2 w-1.5 h-1.5 bg-neon-green rounded-full -translate-y-1/2 animate-pulse" style={{ animationDelay: '1.5s' }} />
-                  </div>
-                </div>
-                
-                {/* Holographic Corner Frames */}
-                <div className="absolute top-0 left-0 w-20 h-20 border-l-2 border-t-2 border-primary/50 rounded-tl-2xl" />
-                <div className="absolute top-0 right-0 w-20 h-20 border-r-2 border-t-2 border-neon-cyan/50 rounded-tr-2xl" />
-                <div className="absolute bottom-0 left-0 w-20 h-20 border-l-2 border-b-2 border-accent/50 rounded-bl-2xl" />
-                <div className="absolute bottom-0 right-0 w-20 h-20 border-r-2 border-b-2 border-neon-green/50 rounded-br-2xl" />
-              </div>
-            </div>
-          </div>
-        </div>
-        
-        {/* Scroll Indicator */}
-        <div className="absolute bottom-8 left-1/2 transform -translate-x-1/2 flex flex-col items-center space-y-2 text-muted-foreground animate-bounce">
-          <span className="text-sm">Explore More</span>
-          <ArrowDown className="w-5 h-5" />
-        </div>
-      </div>
-    </section>
+        <p className="mt-3 flex items-center justify-between font-mono text-xs text-muted-foreground">
+          <span>fig. 1: my desk</span>
+          <span className="font-hand text-xl text-tomato">psst, drag anything</span>
+        </p>
+      </motion.div>
+    </div>
   );
 }

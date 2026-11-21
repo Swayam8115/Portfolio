@@ -1,134 +1,121 @@
 import { useState } from 'react';
-import { Button } from '@/components/ui/button';
-import { 
-  User, 
-  Briefcase, 
-  Code, 
-  Wrench, 
-  Trophy, 
-  Mail,
-  Menu,
-  X
-} from 'lucide-react';
+import { AnimatePresence, motion, useScroll, useSpring } from 'motion/react';
+import { ArrowUpRight, Menu, X } from 'lucide-react';
+import { AnimatedBackground } from '@/components/motion-primitives/animated-background';
+import { profile } from '@/data/portfolio';
 
-interface PortfolioNavProps {
-  activeSection: string;
-  onSectionChange: (section: string) => void;
-}
-
-const navigationItems = [
-  { section: 'intro', label: 'Intro', icon: User },
-  { section: 'experience', label: 'Experience', icon: Briefcase },
-  { section: 'projects', label: 'Projects', icon: Code },
-  { section: 'skills', label: 'Skills', icon: Wrench },
-  { section: 'achievements', label: 'Achievements', icon: Trophy },
-  { section: 'contact', label: 'Contact', icon: Mail },
+const navItems = [
+  { id: 'ask', label: 'Ask' },
+  { id: 'experience', label: 'Experience' },
+  { id: 'work', label: 'Work' },
+  { id: 'toolbox', label: 'Toolbox' },
+  { id: 'contact', label: 'Contact' },
 ];
 
-export function PortfolioNav({ activeSection, onSectionChange }: PortfolioNavProps) {
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+type PortfolioNavProps = {
+  activeSection: string;
+};
+
+export function PortfolioNav({ activeSection }: PortfolioNavProps) {
+  const [open, setOpen] = useState(false);
+  const { scrollYProgress } = useScroll();
+  const progress = useSpring(scrollYProgress, { stiffness: 200, damping: 40 });
 
   return (
     <>
-      {/* Desktop Navigation */}
-      <nav className="hidden lg:flex fixed top-6 left-1/2 transform -translate-x-1/2 z-50 bg-card/90 backdrop-blur-xl border border-primary/20 rounded-full px-8 py-4 shadow-2xl">
-        <div className="flex items-center space-x-1">
-          {navigationItems.map((nav) => {
-            const Icon = nav.icon;
-            const isActive = activeSection === nav.section;
-            
-            return (
-              <div key={nav.section} className="relative">
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => {
-                    const element = document.getElementById(nav.section);
-                    element?.scrollIntoView({ 
-                      behavior: 'smooth',
-                      block: 'start'
-                    });
-                    onSectionChange(nav.section);
-                  }}
-                  className={`relative px-6 py-2 transition-all duration-300 hover:scale-105 hover:shadow-lg hover:bg-primary/10 group rounded-full ${
-                    isActive 
-                      ? 'text-primary bg-primary/10 shadow-glow-primary/20' 
-                      : 'text-muted-foreground hover:text-foreground hover:bg-card'
-                  }`}
-                >
-                  <Icon className="w-4 h-4 mr-2 transition-all duration-300 group-hover:scale-110 group-hover:text-primary" />
-                  <span className="font-medium transition-colors duration-300 group-hover:text-primary">{nav.label}</span>
-                  
-                  {/* Active indicator - glowing dot */}
-                  {isActive && (
-                    <>
-                      <div className="absolute -bottom-1 left-1/2 transform -translate-x-1/2 w-1 h-1 bg-primary rounded-full animate-pulse" />
-                      <div className="absolute -bottom-1 left-1/2 transform -translate-x-1/2 w-3 h-3 bg-primary/30 rounded-full blur-sm animate-pulse" />
-                    </>
-                  )}
-                  
-                  {/* Hover underline */}
-                  <div className={`absolute bottom-0 left-0 right-0 h-0.5 bg-gradient-to-r from-primary to-accent transform origin-left transition-transform duration-300 ${
-                    isActive ? 'scale-x-100' : 'scale-x-0 group-hover:scale-x-100'
-                  }`} />
-                  
-                  {/* Hover glow effect */}
-                  <div className="absolute inset-0 rounded-full bg-gradient-to-r from-primary/5 to-accent/5 opacity-0 group-hover:opacity-100 transition-all duration-300 scale-95 group-hover:scale-100" />
-                </Button>
-              </div>
-            );
-          })}
-        </div>
-      </nav>
+      <motion.div
+        className="fixed inset-x-0 top-0 z-[60] h-1 origin-left bg-tomato"
+        style={{ scaleX: progress }}
+      />
 
-      {/* Mobile Navigation */}
-      <div className="lg:hidden fixed top-6 right-6 z-50">
-        <Button
-          variant={isMobileMenuOpen ? "default" : "secondary"}
-          size="icon"
-          onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-          className="bg-card/80 backdrop-blur-md border border-border"
-        >
-          {isMobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-        </Button>
-      </div>
+      <header className="fixed inset-x-0 top-0 z-50">
+        <div className="container flex h-16 items-center justify-between md:h-20">
+          <a href="#intro" className="group flex items-center gap-2 font-mono text-sm" aria-label="Back to top">
+            <span className="grid h-10 w-10 place-items-center rounded-full border-2 border-foreground bg-sun font-display font-extrabold shadow-[2px_2px_0_hsl(var(--foreground))] transition-transform group-hover:-rotate-12">
+              SP
+            </span>
+          </a>
 
-      {/* Mobile Menu Overlay */}
-      {isMobileMenuOpen && (
-        <div className="lg:hidden fixed inset-0 z-40 bg-background/95 backdrop-blur-sm">
-          <div className="flex flex-col items-center justify-center h-full space-y-6">
-            {navigationItems.map((nav) => {
-              const Icon = nav.icon;
-              const isActive = activeSection === nav.section;
-              
-              return (
-                <Button
-                  key={nav.section}
-                  variant={isActive ? "default" : "ghost"}
-                  size="lg"
-                  onClick={() => {
-                    const element = document.getElementById(nav.section);
-                    element?.scrollIntoView({ 
-                      behavior: 'smooth',
-                      block: 'start'
-                    });
-                    onSectionChange(nav.section);
-                    setIsMobileMenuOpen(false);
-                  }}
-                  className={`w-48 transition-all duration-300 ${
-                    isActive 
-                      ? 'bg-gradient-primary text-primary-foreground shadow-glow-primary' 
-                      : 'hover:bg-muted'
-                  }`}
-                >
-                  <Icon className="w-5 h-5 mr-3" />
-                  {nav.label}
-                </Button>
-              );
-            })}
+          <nav className="hidden rounded-full border-2 border-foreground bg-card p-1 shadow-[3px_3px_0_hsl(var(--foreground))] md:block">
+            <ul className="flex">
+              <AnimatedBackground
+                className="rounded-full bg-sun"
+                transition={{ type: 'spring', bounce: 0.2, duration: 0.35 }}
+                enableHover
+              >
+                {navItems.map((item) => (
+                  <li key={item.id} data-id={item.id}>
+                    <a
+                      href={`#${item.id}`}
+                      className={`relative block px-4 py-1.5 text-sm transition-colors ${
+                        activeSection === item.id ? 'font-semibold text-foreground' : 'text-muted-foreground hover:text-foreground'
+                      }`}
+                    >
+                      {activeSection === item.id && (
+                        <span className="absolute left-1.5 top-1/2 h-1 w-1 -translate-y-1/2 rounded-full bg-tomato" />
+                      )}
+                      {item.label}
+                    </a>
+                  </li>
+                ))}
+              </AnimatedBackground>
+            </ul>
+          </nav>
+
+          <div className="flex items-center gap-2">
+            <a
+              href={profile.resume}
+              target="_blank"
+              rel="noreferrer"
+              className="hidden items-center gap-1 rounded-full border-2 border-foreground bg-accent px-4 py-2 text-sm font-semibold text-accent-foreground shadow-[3px_3px_0_hsl(var(--foreground))] transition-transform hover:-translate-y-0.5 md:inline-flex"
+            >
+              Resume <ArrowUpRight className="h-3.5 w-3.5" />
+            </a>
+            <button
+              onClick={() => setOpen((v) => !v)}
+              className="grid h-10 w-10 place-items-center rounded-full border-2 border-foreground bg-card shadow-[2px_2px_0_hsl(var(--foreground))] md:hidden"
+              aria-label={open ? 'Close menu' : 'Open menu'}
+              aria-expanded={open}
+            >
+              {open ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+            </button>
           </div>
         </div>
-      )}
+      </header>
+
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            className="fixed inset-0 z-40 flex flex-col justify-end bg-background/95 px-6 pb-16 backdrop-blur md:hidden"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+          >
+            <ul className="space-y-2">
+              {[...navItems, { id: 'intro', label: 'Top' }].map((item, i) => (
+                <motion.li
+                  key={item.id}
+                  initial={{ opacity: 0, y: 16 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.05 * i }}
+                >
+                  <a
+                    href={`#${item.id}`}
+                    onClick={() => setOpen(false)}
+                    className="flex items-baseline gap-4 border-b-2 border-foreground py-3 font-display text-4xl font-extrabold tracking-tight"
+                  >
+                    <span className="font-mono text-xs text-tomato">0{i + 1}</span>
+                    {item.label}
+                  </a>
+                </motion.li>
+              ))}
+            </ul>
+            <a href={profile.resume} target="_blank" rel="noreferrer" className="mt-8 inline-flex items-center gap-1 font-mono text-sm text-accent underline">
+              Resume <ArrowUpRight className="h-4 w-4" />
+            </a>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </>
   );
 }

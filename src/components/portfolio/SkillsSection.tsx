@@ -1,123 +1,91 @@
-import { Badge } from '@/components/ui/badge';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Code, Database, Wrench, Cloud } from 'lucide-react';
+import { useRef } from 'react';
+import { Bot, Code2, Database, Globe, Layers, Server, Wrench, type LucideIcon } from 'lucide-react';
+import { expertise, skills } from '@/data/portfolio';
+import { cn } from '@/lib/utils';
+import { Reveal, Section } from './Reveal';
+import { Sticker } from './Sticker';
+import { stickerColors, type StickerColor } from './stickerColors';
 
-const skillCategories = [
-  {
-    title: "Languages",
-    icon: Code,
-    skills: ["C", "C++", "Java", "Python", "JavaScript", "SQL"],
-    color: "primary"
-  },
-  {
-    title: "Frameworks",
-    icon: Wrench,
-    skills: ["Node.js", "React.js", "Express.js", "FastAPI", "LangChain", "LangGraph"],
-    color: "accent"
-  },
-  {
-    title: "Databases",
-    icon: Database,
-    skills: ["MongoDB", "PostgreSQL"],
-    color: "neon-green"
-  },
-  {
-    title: "DevOps & Tools",
-    icon: Cloud,
-    skills: ["Docker", "Git", "GitHub"],
-    color: "neon-cyan"
-  }
+// Rotating one-liners under the section heading
+const headerNotes = [
+  "go on, rummage around",
+  "sorted by vibes, not proficiency",
+  "C++ is mostly here for the DSA rounds",
+  "Stack Overflow is not listed, out of respect",
+  "yes, the stickers are draggable, no, they don't save",
+  "Git is listed, my commit history is not",
+  "Docker: because 'works on my machine' needed a container",
+  "SQL and I are on speaking terms, mostly",
 ];
+
+const groupStyle: { color: StickerColor; icon: LucideIcon }[] = [
+  { color: 'sun', icon: Code2 },
+  { color: 'cobalt', icon: Layers },
+  { color: 'lime', icon: Database },
+  { color: 'pink', icon: Wrench },
+];
+
+const expertiseStyle: { color: StickerColor; icon: LucideIcon }[] = [
+  { color: 'cobalt', icon: Bot },
+  { color: 'tomato', icon: Globe },
+  { color: 'lime', icon: Server },
+];
+
+// Deterministic "messy" rotation so each pile looks tipped out, not gridded
+const tilt = (i: number) => ((i * 37) % 13) - 6;
+
+/** One labelled compartment of the drawer; its stickers can be dragged around inside it. */
+function Compartment({ group, items, index }: { group: string; items: string[]; index: number }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const { color, icon: Icon } = groupStyle[index % groupStyle.length];
+
+  return (
+    <div ref={ref} className="relative flex min-h-[10rem] flex-col rounded-xl border-2 border-dashed border-foreground/25 bg-card/70 p-4 md:p-5">
+      <p className="mb-4 inline-flex items-center gap-2 font-display text-lg font-extrabold">
+        <span className={cn('grid h-8 w-8 place-items-center rounded-lg border-2 border-foreground', stickerColors[color])}>
+          <Icon className="h-4 w-4" />
+        </span>
+        {group}
+      </p>
+      <div className="flex flex-wrap gap-x-2.5 gap-y-3">
+        {items.map((item, i) => (
+          <Sticker key={item} color={color} rotate={tilt(i + index)} delay={i * 0.04} constraints={ref}>
+            {item}
+          </Sticker>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 export function SkillsSection() {
   return (
-    <section className="min-h-screen py-20 relative">
-      {/* Background Elements */}
-      <div className="absolute inset-0 grid-pattern opacity-15" />
-      <div className="absolute top-40 right-20 w-40 h-40 border border-primary/20 rounded-full floating-animation" />
-      <div className="absolute bottom-40 left-20 w-32 h-32 border border-accent/20 rotate-45 floating-animation" style={{ animationDelay: '3s' }} />
-      
-      <div className="container mx-auto px-6 relative z-10">
-        <div className="text-center mb-16 animate-fade-in-up">
-          <h2 className="text-4xl lg:text-5xl font-bold mb-6">
-            <span className="gradient-text">Technical Skills</span>
-          </h2>
-          <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
-            Technologies and tools I work with to bring ideas to life
-          </p>
+    <Section index="04 · toolbox" title="My sticker drawer." notes={headerNotes}>
+      <Reveal className="paper bg-secondary/50 p-4 md:p-6">
+        <div className="grid gap-4 sm:grid-cols-2">
+          {skills.map((g, i) => (
+            <Compartment key={g.group} group={g.group} items={g.items} index={i} />
+          ))}
         </div>
+      </Reveal>
 
-        <div className="grid md:grid-cols-2 gap-8 max-w-6xl mx-auto">
-          {skillCategories.map((category, index) => {
-            const Icon = category.icon;
+      <Reveal delay={0.1} className="mt-8">
+        <p className="mb-4 font-display text-xl font-extrabold">Additional expertise</p>
+        <div className="grid gap-4 sm:grid-cols-3">
+          {expertise.map((e, i) => {
+            const { color, icon: Icon } = expertiseStyle[i % expertiseStyle.length];
             return (
-              <Card 
-                key={category.title}
-                className="portfolio-card group"
-                style={{ animationDelay: `${index * 0.2}s` }}
-              >
-                <CardHeader className="pb-4">
-                  <CardTitle className="flex items-center gap-3 text-xl">
-                    <div className={`p-2 rounded-lg bg-${category.color}/10 border border-${category.color}/20`}>
-                      <Icon className={`w-6 h-6 text-${category.color}`} />
-                    </div>
-                    <span className="group-hover:text-primary transition-colors">
-                      {category.title}
-                    </span>
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="flex flex-wrap gap-3">
-                    {category.skills.map((skill) => (
-                      <Badge
-                        key={skill}
-                        variant="secondary"
-                        className={`
-                          text-sm px-3 py-1 transition-all duration-300 hover:scale-105
-                          border-${category.color}/30 hover:bg-${category.color}/10 hover:border-${category.color}/50
-                          hover:text-${category.color} cursor-default
-                        `}
-                      >
-                        {skill}
-                      </Badge>
-                    ))}
-                  </div>
-                </CardContent>
-              </Card>
+              <div key={e.title} className="paper paper-hover p-5">
+                <span className={cn('grid h-10 w-10 place-items-center rounded-full border-2 border-foreground', stickerColors[color])}>
+                  <Icon className="h-5 w-5" />
+                </span>
+                <p className="mt-4 font-semibold">{e.title}</p>
+                <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{e.body}</p>
+              </div>
             );
           })}
         </div>
-
-        {/* Additional Skills Grid */}
-        <div className="mt-16 max-w-4xl mx-auto">
-          <Card className="portfolio-card bg-gradient-to-br from-card via-card to-card/50">
-            <CardHeader>
-              <CardTitle className="text-center text-xl gradient-text">
-                Additional Expertise
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="grid md:grid-cols-3 gap-6 text-center">
-                <div className="space-y-2">
-                  <div className="text-2xl">🤖</div>
-                  <h4 className="font-semibold text-primary">Gen-AI Development</h4>
-                  <p className="text-sm text-muted-foreground">RAG, LLM Integration, Prompt Engineering</p>
-                </div>
-                <div className="space-y-2">
-                  <div className="text-2xl">🌐</div>
-                  <h4 className="font-semibold text-accent">Full-Stack Development</h4>
-                  <p className="text-sm text-muted-foreground">End-to-end application development</p>
-                </div>
-                <div className="space-y-2">
-                  <div className="text-2xl">⚡</div>
-                  <h4 className="font-semibold text-neon-green">Performance Optimization</h4>
-                  <p className="text-sm text-muted-foreground">Scalable architecture & efficient solutions</p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-        </div>
-      </div>
-    </section>
+      </Reveal>
+    </Section>
   );
 }
