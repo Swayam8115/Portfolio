@@ -150,7 +150,7 @@ export function IntroSection() {
           ))}
         </div>
         <p className="mt-3 flex items-center justify-between font-mono text-xs text-muted-foreground">
-          <span>fig. 1: my desk</span>
+          <span>my desk</span>
           <span className="font-hand text-xl text-tomato">psst, drag anything</span>
         </p>
       </motion.div>
